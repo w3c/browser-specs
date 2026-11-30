@@ -1537,89 +1537,6 @@
     }
   },
   {
-    "url": "https://drafts.csswg.org/filter-effects-2/",
-    "seriesComposition": "delta",
-    "shortname": "filter-effects-2",
-    "series": {
-      "shortname": "filter-effects",
-      "currentSpecification": "filter-effects-1",
-      "title": "Filter Effects",
-      "shortTitle": "Filter Effects",
-      "releaseUrl": "https://www.w3.org/TR/filter-effects/",
-      "nightlyUrl": "https://drafts.csswg.org/filter-effects/"
-    },
-    "seriesVersion": "2",
-    "seriesPrevious": "filter-effects-1",
-    "organization": "W3C",
-    "groups": [
-      {
-        "name": "Cascading Style Sheets (CSS) Working Group",
-        "url": "https://www.w3.org/groups/wg/css/"
-      }
-    ],
-    "nightly": {
-      "url": "https://drafts.csswg.org/filter-effects-2/",
-      "status": "Editor's Draft",
-      "alternateUrls": [
-        "https://w3c.github.io/csswg-drafts/filter-effects-2/"
-      ],
-      "repository": "https://github.com/w3c/csswg-drafts",
-      "sourcePath": "filter-effects-2/Overview.bs",
-      "filename": "Overview.html"
-    },
-    "title": "Filter Effects Module Level 2",
-    "source": "spec",
-    "shortTitle": "Filter Effects 2",
-    "categories": [
-      "browser"
-    ],
-    "standing": "good",
-    "tests": {
-      "repository": "https://github.com/web-platform-tests/wpt",
-      "testPaths": [
-        "css/filter-effects"
-      ]
-    }
-  },
-  {
-    "url": "https://drafts.csswg.org/pointer-animations-1/",
-    "seriesComposition": "full",
-    "shortname": "pointer-animations-1",
-    "series": {
-      "shortname": "pointer-animations",
-      "currentSpecification": "pointer-animations-1",
-      "title": "Pointer-driven Animations",
-      "shortTitle": "Pointer-driven Animations",
-      "nightlyUrl": "https://drafts.csswg.org/pointer-animations/"
-    },
-    "seriesVersion": "1",
-    "organization": "W3C",
-    "groups": [
-      {
-        "name": "Cascading Style Sheets (CSS) Working Group",
-        "url": "https://www.w3.org/groups/wg/css/"
-      }
-    ],
-    "nightly": {
-      "url": "https://drafts.csswg.org/pointer-animations-1/",
-      "status": "Editor's Draft",
-      "alternateUrls": [
-        "https://w3c.github.io/csswg-drafts/pointer-animations-1/",
-        "https://w3c.github.io/csswg-drafts/pointer-animations/"
-      ],
-      "repository": "https://github.com/w3c/csswg-drafts",
-      "sourcePath": "pointer-animations-1/Overview.bs",
-      "filename": "index.html"
-    },
-    "title": "Pointer-driven Animations Module Level 1",
-    "source": "spec",
-    "shortTitle": "Pointer-driven Animations 1",
-    "categories": [
-      "browser"
-    ],
-    "standing": "good"
-  },
-  {
     "url": "https://encoding.spec.whatwg.org/",
     "seriesComposition": "full",
     "shortname": "encoding",
@@ -5016,8 +4933,8 @@
     "series": {
       "shortname": "WEBGL_shader_pixel_local_storage",
       "currentSpecification": "WEBGL_shader_pixel_local_storage",
-      "title": "WebGL WEBGL_shader_pixel_local_storage Extension Draft Specification",
-      "shortTitle": "WebGL WEBGL_shader_pixel_local_storage Extension Draft",
+      "title": "WebGL WEBGL_shader_pixel_local_storage Extension Specification",
+      "shortTitle": "WebGL WEBGL_shader_pixel_local_storage Extension",
       "nightlyUrl": "https://registry.khronos.org/webgl/extensions/WEBGL_shader_pixel_local_storage/"
     },
     "organization": "Khronos Group",
@@ -5035,9 +4952,9 @@
       "sourcePath": "extensions/WEBGL_shader_pixel_local_storage/extension.xml",
       "filename": "index.html"
     },
-    "title": "WebGL WEBGL_shader_pixel_local_storage Extension Draft Specification",
+    "title": "WebGL WEBGL_shader_pixel_local_storage Extension Specification",
     "source": "spec",
-    "shortTitle": "WebGL WEBGL_shader_pixel_local_storage Extension Draft",
+    "shortTitle": "WebGL WEBGL_shader_pixel_local_storage Extension",
     "categories": [
       "browser"
     ],
@@ -23971,6 +23888,56 @@
     }
   },
   {
+    "url": "https://www.w3.org/TR/filter-effects-2/",
+    "seriesComposition": "delta",
+    "shortname": "filter-effects-2",
+    "series": {
+      "shortname": "filter-effects",
+      "currentSpecification": "filter-effects-1",
+      "title": "Filter Effects",
+      "shortTitle": "Filter Effects",
+      "releaseUrl": "https://www.w3.org/TR/filter-effects/",
+      "nightlyUrl": "https://drafts.csswg.org/filter-effects/"
+    },
+    "seriesVersion": "2",
+    "seriesPrevious": "filter-effects-1",
+    "organization": "W3C",
+    "groups": [
+      {
+        "name": "Cascading Style Sheets (CSS) Working Group",
+        "url": "https://www.w3.org/groups/wg/css/"
+      }
+    ],
+    "release": {
+      "url": "https://www.w3.org/TR/filter-effects-2/",
+      "status": "First Public Working Draft",
+      "filename": "Overview.html"
+    },
+    "nightly": {
+      "url": "https://drafts.csswg.org/filter-effects-2/",
+      "status": "Editor's Draft",
+      "alternateUrls": [
+        "https://w3c.github.io/csswg-drafts/filter-effects-2/"
+      ],
+      "repository": "https://github.com/w3c/csswg-drafts",
+      "sourcePath": "filter-effects-2/Overview.bs",
+      "filename": "index.html"
+    },
+    "title": "Filter Effects Module Level 2",
+    "source": "w3c",
+    "shortTitle": "Filter Effects 2",
+    "categories": [
+      "browser"
+    ],
+    "standing": "good",
+    "tests": {
+      "repository": "https://github.com/web-platform-tests/wpt",
+      "testPaths": [
+        "css/filter-effects"
+      ]
+    }
+  },
+  {
     "url": "https://www.w3.org/TR/fingerprinting-guidance/",
     "seriesComposition": "full",
     "shortname": "fingerprinting-guidance",
@@ -27276,6 +27243,50 @@
         "png"
       ]
     }
+  },
+  {
+    "url": "https://www.w3.org/TR/pointer-animations-1/",
+    "seriesComposition": "full",
+    "shortname": "pointer-animations-1",
+    "series": {
+      "shortname": "pointer-animations",
+      "currentSpecification": "pointer-animations-1",
+      "title": "Pointer-driven Animations Module",
+      "shortTitle": "Pointer-driven Animations",
+      "releaseUrl": "https://www.w3.org/TR/pointer-animations/",
+      "nightlyUrl": "https://drafts.csswg.org/pointer-animations/"
+    },
+    "seriesVersion": "1",
+    "organization": "W3C",
+    "groups": [
+      {
+        "name": "Cascading Style Sheets (CSS) Working Group",
+        "url": "https://www.w3.org/groups/wg/css/"
+      }
+    ],
+    "release": {
+      "url": "https://www.w3.org/TR/pointer-animations-1/",
+      "status": "First Public Working Draft",
+      "filename": "Overview.html"
+    },
+    "nightly": {
+      "url": "https://drafts.csswg.org/pointer-animations-1/",
+      "status": "Editor's Draft",
+      "alternateUrls": [
+        "https://w3c.github.io/csswg-drafts/pointer-animations-1/",
+        "https://w3c.github.io/csswg-drafts/pointer-animations/"
+      ],
+      "repository": "https://github.com/w3c/csswg-drafts",
+      "sourcePath": "pointer-animations-1/Overview.bs",
+      "filename": "index.html"
+    },
+    "title": "Pointer-driven Animations Module Level 1",
+    "source": "w3c",
+    "shortTitle": "Pointer-driven Animations 1",
+    "categories": [
+      "browser"
+    ],
+    "standing": "good"
   },
   {
     "url": "https://www.w3.org/TR/pointerevents3/",

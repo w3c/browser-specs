@@ -106,5 +106,12 @@
     "exclude": [
       "specs/template"
     ]
+  },
+  "KhronosGroup/WebGL": {
+    "url": "https://registry.khronos.org/webgl/extensions/$path/",
+    "shortname": {
+      "pattern": "registry\\.khronos\\.org/webgl/extensions/([^/]+)/"
+    },
+    "exclude": true
   }
 }

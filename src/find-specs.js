@@ -88,8 +88,6 @@ const watchedCGs = [
  * A few helper functions
  */
 const trimSlash = url => url.endsWith('/') ? url.slice(0, -1) : url;
-const isMultiSpecRepo = repo =>
-  !!multiRepos[repo] || repo === "KhronosGroup/WebGL";
 const matchRepoName = fullName => r => fullName === r.owner.login + '/' + r.name;
 const eitherFilter = (...filters) => value => filters.some(filter => filter(value));
 const hasRepoType = type => r =>
@@ -363,6 +361,9 @@ async function fetchMultiReposSpecs() {
 
   const allSpecs = [];
   for (const [reponame, desc] of Object.entries(multiRepos)) {
+  if (desc.exclude === true) {
+    continue;
+  }
     const { data } = await octokit.git.getTree({
       owner: reponame.split("/")[0],
       repo: reponame.split("/")[1],
@@ -609,11 +610,6 @@ async function fetchKnownCandidates() {
         const match = rationaleSection.value?.match(reRepository);
         if (match) {
           entry.repo = match[1].replace(/https:\/\/github\.com\//, "");
-          if (isMultiSpecRepo(entry.repo)) {
-            // The repository contains multiple specs and thus cannot be used
-            // as evidence that the spec is already a known one.
-            entry.repo = null;
-          }
         }
       }
       return entry;
@@ -661,15 +657,6 @@ async function findSpecs() {
         entry.pendingIssue = known;
       }
 
-      if (!isMultiSpecRepo(entry.repo)) {
-        // Repo supposedly only contains one spec. If we already have an issue
-        // to process for that repo, or if we already dismissed it, let's
-        // ignore
-        known = knownCandidates.find(k => k.repo === entry.repo);
-        if (known) {
-          return null;
-        }
-      }
 
       // No known issue for now, but the spec may already be in browser-specs.
       // Compare URLs case-insentively as we sometimes end up with different

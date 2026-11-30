@@ -31,11 +31,18 @@
         "pattern": "[\\w\\-]+"
       },
       "exclude": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "pattern": "[\\w\\-]+"
-        }
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "[\\w\\-]+"
+            }
+          },
+          {
+            "type": "boolean"
+          }
+        ]
       }
     },
     "required": ["url", "shortname", "exclude"],

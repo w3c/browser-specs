@@ -159,8 +159,6 @@
     "url": "https://drafts.csswg.org/css-variables-2/",
     "shortTitle": "CSS Variables 2"
   },
-  "https://drafts.csswg.org/filter-effects-2/ delta",
-  "https://drafts.csswg.org/pointer-animations-1/",
   "https://encoding.spec.whatwg.org/",
   "https://fetch.spec.whatwg.org/",
   {
@@ -1770,6 +1768,7 @@
   "https://www.w3.org/TR/FileAPI/",
   "https://www.w3.org/TR/fill-stroke-3/",
   "https://www.w3.org/TR/filter-effects-1/",
+  "https://www.w3.org/TR/filter-effects-2/ delta",
   "https://www.w3.org/TR/fingerprinting-guidance/",
   "https://www.w3.org/TR/gamepad/",
   "https://www.w3.org/TR/generic-sensor/",
@@ -1966,6 +1965,7 @@
       "PNG-spec"
     ]
   },
+  "https://www.w3.org/TR/pointer-animations-1/",
   "https://www.w3.org/TR/pointerevents3/",
   "https://www.w3.org/TR/pointerevents4/",
   "https://www.w3.org/TR/pointerlock-2/",

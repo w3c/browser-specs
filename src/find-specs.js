@@ -369,13 +369,13 @@ async function fetchMultiReposSpecs() {
       tree_sha: "HEAD",
       recursive: true
     });
-        const specs = data.tree
+    const specs = data.tree
       .filter(entry =>
         entry.type === "tree" &&
         ((!desc.path && entry.path.indexOf("/") === -1) ||
           (entry.path.startsWith(desc.path + "/") &&
           entry.path.indexOf("/") === entry.path.lastIndexOf("/"))) &&
-        (!Array.isArray(desc.exclude) ||
+        (!desc.exclude ||
           !desc.exclude.find(p => entry.path.startsWith(p))) &&
         !entry.path.startsWith(".github")
       )
@@ -473,6 +473,8 @@ async function fetchWHATWGSpecs() {
     .flat();
   return whatwgSpecs;
 }
+
+
 /**
  * Retrieve WebGL extensions from the official Khronos registry.
  * Only ratified, community-approved, and draft extensions are considered.

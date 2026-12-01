@@ -369,13 +369,14 @@ async function fetchMultiReposSpecs() {
       tree_sha: "HEAD",
       recursive: true
     });
-    const specs = data.tree
+        const specs = data.tree
       .filter(entry =>
         entry.type === "tree" &&
         ((!desc.path && entry.path.indexOf("/") === -1) ||
           (entry.path.startsWith(desc.path + "/") &&
           entry.path.indexOf("/") === entry.path.lastIndexOf("/"))) &&
-        !desc.exclude.find(p => entry.path.startsWith(p)) &&
+        (!Array.isArray(desc.exclude) ||
+          !desc.exclude.find(p => entry.path.startsWith(p))) &&
         !entry.path.startsWith(".github")
       )
       .map(entry => entry.path)
@@ -648,7 +649,6 @@ async function findSpecs() {
       if (known) {
         return null;
       }
-
       known = knownCandidates.find(k => k.spec === entry.nightly);
       if (known) {
         // We knew about the nightly URL, but the spec seems to have now been
@@ -660,6 +660,15 @@ async function findSpecs() {
         entry.pendingIssue = known;
       }
 
+      if (!multiRepos[entry.repo]) {
+        // Repo supposedly only contains one spec. If we already have an issue
+        // to process for that repo, or if we already dismissed it, let's
+        // ignore
+        known = knownCandidates.find(k => k.repo === entry.repo);
+        if (known) {
+          return null;
+        }
+      }
 
       // No known issue for now, but the spec may already be in browser-specs.
       // Compare URLs case-insentively as we sometimes end up with different
@@ -675,15 +684,6 @@ async function findSpecs() {
         known = findURLInBrowserSpecs(entry.nightly);
         if (known) {
           entry.known = known;
-        }
-      }
-      if (!multiRepos[entry.repo]) {
-        // Repo supposedly only contains one spec. If we already have an issue
-        // to process for that repo, or if we already dismissed it, let's
-        // ignore
-        known = knownCandidates.find(k => k.repo === entry.repo);
-        if (known) {
-          return null;
         }
       }
 

@@ -358,9 +358,11 @@ async function fetchMultiReposSpecs() {
   );
 
   const octokit = new Octokit({ auth: githubToken });
-
   const allSpecs = [];
   for (const [reponame, desc] of Object.entries(multiRepos)) {
+    if (desc.exclude === true) {
+      continue;
+    }
     const { data } = await octokit.git.getTree({
       owner: reponame.split("/")[0],
       repo: reponame.split("/")[1],
@@ -373,7 +375,8 @@ async function fetchMultiReposSpecs() {
         ((!desc.path && entry.path.indexOf("/") === -1) ||
           (entry.path.startsWith(desc.path + "/") &&
           entry.path.indexOf("/") === entry.path.lastIndexOf("/"))) &&
-        !desc.exclude.find(p => entry.path.startsWith(p)) &&
+        (!desc.exclude ||
+          !desc.exclude.find(p => entry.path.startsWith(p))) &&
         !entry.path.startsWith(".github")
       )
       .map(entry => entry.path)
@@ -473,6 +476,50 @@ async function fetchWHATWGSpecs() {
 
 
 /**
+ * Retrieve WebGL extensions from the official Khronos registry.
+ * Only ratified, community-approved, and draft extensions are considered.
+ */
+async function fetchWebGLExtensions() {
+  const browser = await puppeteer.launch();
+  try {
+    const page = await browser.newPage();
+
+    await page.goto("https://registry.khronos.org/webgl/extensions/", {
+      waitUntil: "domcontentloaded"
+    });
+
+    await page.waitForSelector("h2");
+
+    const extensions = await page.evaluate(() => {
+      const categories = [
+        "Khronos ratified WebGL Extensions",
+        "Community approved WebGL Extensions",
+        "Draft WebGL Extensions"
+      ];
+
+      return categories.flatMap(category => {
+        const heading = [...document.querySelectorAll("h2")]
+          .find(element => element.textContent.trim() === category);
+
+        const table = heading?.nextElementSibling;
+
+        return table
+          ? [...table.querySelectorAll("a")].map(link => link.href)
+          : [];
+      });
+    });
+
+    return [...new Set(extensions)].map(spec => ({
+      repo: "KhronosGroup/WebGL",
+      spec
+    }));
+  }
+  finally {
+    await browser.close();
+  }
+}
+
+/**
  * Retrieve the list of specs and repositories that should not be reported
  * because we're already aware of them and their treatment is still pending or
  * we explicitly don't want to add them to browser-specs.
@@ -558,7 +605,6 @@ async function fetchKnownCandidates() {
         number: issue.number,
         closed: issue.state === 'CLOSED',
       };
-
       const rationaleSection = sections.find(section => section.title === "Rationale");
       const reRepository = /repository: \[.*?\]\((.+?)\)/i;
       if (rationaleSection) {
@@ -598,13 +644,13 @@ async function findSpecs() {
     .concat(await fetchWHATWGSpecs())
     .concat(await fetchStage3Proposals())
     .concat(await fetchMultiReposSpecs())
+    .concat(await fetchWebGLExtensions())
     .map(entry => {
       // Entry may already have been reported in an issue
       let known = knownCandidates.find(k => k.spec === entry.spec);
       if (known) {
         return null;
       }
-
       known = knownCandidates.find(k => k.spec === entry.nightly);
       if (known) {
         // We knew about the nightly URL, but the spec seems to have now been

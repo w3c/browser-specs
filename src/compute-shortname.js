@@ -65,12 +65,6 @@ function computeShortname(url) {
     }
 
 
-    // Handle Khronos extensions
-    const khronos = url.match(/https:\/\/registry\.khronos\.org\/webgl\/extensions\/([^\/]+)\/$/);
-    if (khronos) {
-        return khronos[1];
-    }
-
     // Handle extension specs defined in the same repo as the main spec
     // (e.g. generate a "gamepad-extensions" name for
     // https://w3c.github.io/gamepad/extensions.html")
@@ -182,7 +176,6 @@ function completeWithSeriesAndLevel(shortname, url, forkOf) {
 
   const seriesBasename = forkOf ?? shortname;
   const specShortname = forkOf ? `${forkOf}-fork-${shortname}` : shortname;
-
   // Shortnames of WebGL extensions sometimes end up with digits which are *not*
   // to be interpreted as level numbers. Similarly, shortnames of ECMA specs
   // typically have the form "ecma-ddd", and "ddd" is *not* a level number.

@@ -5,12 +5,12 @@ on:
     branches:
       - main
     paths-ignore:
-      packages/*/package.json
+      - packages/*/package.json
   pull_request:
     branches:
       - main
     paths-ignore:
-      packages/*/package.json
+      - packages/*/package.json
   workflow_dispatch:
 
 jobs:
@@ -24,14 +24,18 @@ jobs:
       - name: Disable AppArmor
         run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
 
-      - name: Checkout latest version of release script
+      - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          persist-credentials: false
 
       - name: Setup node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
-          cache: 'npm'
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
@@ -40,8 +44,54 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         if: ${{ env.GITHUB_TOKEN }}
+        run: npm run test
+
+      - name: Lint and fix
+        if: github.event_name == 'pull_request'
         run: |
-          npm run test
+          npm run lint-fix || lint_status=$?
+
+          if [ "${lint_status:-0}" -ne 0 ] && git diff --quiet -- specs.json; then
+            echo "Lint fixing failed without producing changes."
+            exit "$lint_status"
+          fi
+
+          npm run lint
+
+      - name: Check fork pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          if ! git diff --quiet -- specs.json; then
+            echo "::error::Automatic lint fixes cannot be pushed to this fork pull request."
+            exit 1
+          fi
 
       - name: Lint
+        if: github.event_name != 'pull_request'
         run: npm run lint
+
+      - name: Commit and push lint fixes
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if git diff --quiet -- specs.json; then
+            echo "No lint fixes needed."
+            exit 0
+          fi
+
+          if [ -z "$BOT_TOKEN" ]; then
+            echo "::error::BOT_TOKEN secret is missing."
+            exit 1
+          fi
+
+          git config user.name "browser-specs-bot"
+          git config user.email "<>"
+
+          git add specs.json
+          git commit -m "Fix specs.json lint issues"
+
+          git push \
+            "https://x-access-token:${BOT_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "HEAD:${HEAD_REF}"

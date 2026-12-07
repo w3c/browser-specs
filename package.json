@@ -31,7 +31,7 @@
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "commander": "^15.1.0",
-    "puppeteer": "^25.19.0",
+    "puppeteer": "^26.0.0",
     "reffy": "^21.3.5",
     "rimraf": "^6.1.4",
     "undici": "^8.14.0"

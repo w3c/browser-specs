@@ -7903,7 +7903,7 @@
     ],
     "nightly": {
       "url": "https://w3c.github.io/container-timing/",
-      "status": "Draft Community Group Report",
+      "status": "Editor's Draft",
       "alternateUrls": [],
       "repository": "https://github.com/w3c/container-timing",
       "sourcePath": "index.bs",

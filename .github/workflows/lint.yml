@@ -5,33 +5,34 @@ on:
     branches:
       - main
     paths-ignore:
-      packages/*/package.json
+      - packages/*/package.json
   pull_request:
     branches:
       - main
     paths-ignore:
-      packages/*/package.json
+      - packages/*/package.json
   workflow_dispatch:
 
 jobs:
-  lint:
+  test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
     steps:
-      # Starting with Ubuntu 23+, a security feature prevents running Puppeteer
-      # by default. It needs to be disabled. Using the "easiest" option, see:
-      # https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md
-      # https://github.com/puppeteer/puppeteer/pull/13196/files
       - name: Disable AppArmor
         run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
 
-      - name: Checkout latest version of release script
+      - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
-          cache: 'npm'
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
@@ -40,8 +41,50 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         if: ${{ env.GITHUB_TOKEN }}
-        run: |
-          npm run test
+        run: npm run test
+
+  lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Lint
+        id: lint
         run: npm run lint
+
+      - name: Fix lint issues
+        id: lint-fix
+        if: failure() && steps.lint.conclusion == 'failure' && github.event_name == 'pull_request'
+        run: |
+          npm run lint-fix
+          if [[ -n $(git diff -- specs.json) ]]; then
+            echo "files_modified=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Collect lint diff
+        if: failure() && steps.lint-fix.outputs.files_modified == 'true'
+        run: |
+          mkdir -p lint-results
+          git diff -- specs.json > lint-results/lint.diff
+
+      - name: Upload lint artifact
+        if: failure() && steps.lint-fix.outputs.files_modified == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-results
+          path: lint-results/lint.diff

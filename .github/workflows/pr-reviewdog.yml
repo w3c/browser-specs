@@ -41,8 +41,8 @@ jobs:
           HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          PR_NUMBER=$(gh api "repos/$HEAD_REPO/commits/$HEAD_SHA/pulls" \
-            --jq "[.[] | select(.base.repo.full_name == \"$BASE_REPO\" and .head.sha == \"$HEAD_SHA\") | .number] | first // empty")
+          PR_NUMBER=$(gh api "repos/$BASE_REPO/commits/$HEAD_SHA/pulls" \
+            --jq "[.[] | select(.base.repo.full_name == \"$BASE_REPO\" and .head.repo.full_name == \"$HEAD_REPO\" and .head.sha == \"$HEAD_SHA\") | .number] | first // empty")
           echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
 
       - name: Download lint artifact

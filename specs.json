@@ -1920,7 +1920,12 @@
   "https://www.w3.org/TR/navigation-timing-2/",
   "https://www.w3.org/TR/network-error-logging/",
   "https://www.w3.org/TR/openscreen-application/",
-  "https://www.w3.org/TR/openscreen-network/",
+  {
+    "url": "https://www.w3.org/TR/openscreen-network/",
+    "nightly": {
+      "sourcePath": "archive/network.bs"
+    }
+  },
   {
     "url": "https://www.w3.org/TR/openscreenprotocol/",
     "obsoletedBy": [

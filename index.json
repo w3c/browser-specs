@@ -26573,6 +26573,14 @@
       "releaseUrl": "https://www.w3.org/TR/openscreen-network/",
       "nightlyUrl": "https://w3c.github.io/openscreenprotocol/network.html"
     },
+    "nightly": {
+      "url": "https://w3c.github.io/openscreenprotocol/network.html",
+      "status": "Editor's Draft",
+      "sourcePath": "archive/network.bs",
+      "alternateUrls": [],
+      "repository": "https://github.com/w3c/openscreenprotocol",
+      "filename": "network.html"
+    },
     "organization": "W3C",
     "groups": [
       {
@@ -26584,14 +26592,6 @@
       "url": "https://www.w3.org/TR/openscreen-network/",
       "status": "Working Draft",
       "filename": "Overview.html"
-    },
-    "nightly": {
-      "url": "https://w3c.github.io/openscreenprotocol/network.html",
-      "status": "Editor's Draft",
-      "alternateUrls": [],
-      "repository": "https://github.com/w3c/openscreenprotocol",
-      "sourcePath": "network.bs",
-      "filename": "network.html"
     },
     "title": "Open Screen Network Protocol",
     "source": "w3c",

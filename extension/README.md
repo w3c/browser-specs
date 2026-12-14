@@ -63,6 +63,7 @@ To update it, remove it from the **Temporary** list in **Settings…** → **Ext
 ## Develop
 
 ```sh
+cd extension
 npm ci
 npm run snapshot     # refresh the data bundled in data/
 npm run build        # build into dist/
@@ -75,10 +76,10 @@ Load `dist/` as an unpacked extension (chrome://extensions, Developer mode) or a
 
 ### Releasing
 
-Bump `version` in `package.json`, commit, and push a matching tag (`v1.0.1` for version 1.0.1). The [Release workflow](.github/workflows/release.yml) then:
+Releases and the website run from [sideshowbarker/web-specs-companion](https://github.com/sideshowbarker/web-specs-companion), which holds the store secrets and serves the data files the extension fetches. There, bump `version` in `package.json`, commit, and push a matching tag (`v1.0.1` for version 1.0.1). The [Release workflow](https://github.com/sideshowbarker/web-specs-companion/blob/main/.github/workflows/release.yml) then:
 
 - publishes a GitHub release with the zip and the source zip;
-- submits the version to Firefox Add-ons, and attaches the signed `.xpi` to the release once Firefox Add-ons approves it — if that takes more than an hour, run the [Attach Firefox build workflow](.github/workflows/attach-firefox-build.yml) later;
+- submits the version to Firefox Add-ons, and attaches the signed `.xpi` to the release once Firefox Add-ons approves it — if that takes more than an hour, run the [Attach Firefox build workflow](https://github.com/sideshowbarker/web-specs-companion/blob/main/.github/workflows/attach-firefox-build.yml) later;
 - uploads the zip to the Chrome Web Store, and submits it for review;
 - points the website’s download links at the release.
 
@@ -86,7 +87,7 @@ That needs these repository secrets: `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET`,
 
 The Mac App Store version isn’t part of the Release workflow. On a Mac with Xcode, signed in to the developer’s Apple Account, `npm run mac-app -- --upload` builds the Mac app and uploads it to App Store Connect, to submit there, and `--build 2` (and so on) numbers a second upload of the same version. Without `--upload`, it stops at a signed archive in `artifacts/mac/`, with the app in it to try first. App Store Connect’s own Safari Web Extension Packager can’t make the Mac app: It gives the app and its extension bundle IDs that don’t match, so the export fails.
 
-The [Pages workflow](.github/workflows/pages.yml) publishes the website from `site/` whenever it changes. It also checks the stores every hour, so the website’s install steps send people to a store as soon as it lists the extension. And every hour, it rebuilds `data/implementations.json` from the latest [browser-compat-data](https://github.com/mdn/browser-compat-data) release, `data/mdn.json` from [mdn/content](https://github.com/mdn/content), `data/caniuse.json` from the latest [caniuse-db](https://github.com/Fyrd/caniuse) and [web-features](https://github.com/web-platform-dx/web-features) releases, and `data/wpt.json` from [wpt.fyi](https://wpt.fyi/)’s latest aligned stable runs, so the extension’s browser-support, MDN, Can I Use, and test-results data stay current.
+The [Pages workflow](https://github.com/sideshowbarker/web-specs-companion/blob/main/.github/workflows/pages.yml) publishes the website from `site/` whenever it changes. It also checks the stores every hour, so the website’s install steps send people to a store as soon as it lists the extension. And every hour, it rebuilds `data/implementations.json` from the latest [browser-compat-data](https://github.com/mdn/browser-compat-data) release, `data/mdn.json` from [mdn/content](https://github.com/mdn/content), `data/caniuse.json` from the latest [caniuse-db](https://github.com/Fyrd/caniuse) and [web-features](https://github.com/web-platform-dx/web-features) releases, and `data/wpt.json` from [wpt.fyi](https://wpt.fyi/)’s latest aligned stable runs, so the extension’s browser-support, MDN, Can I Use, and test-results data stay current.
 
 ## Built on the WebExtensions spec
 

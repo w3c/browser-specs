@@ -4,7 +4,11 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "repository": "github:sideshowbarker/web-specs-companion",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/w3c/browser-specs.git",
+    "directory": "extension"
+  },
   "engines": {
     "node": ">=24"
   },

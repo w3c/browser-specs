@@ -35,8 +35,8 @@ describe('the rebrand', () => {
   it('names the npm package web-specs-companion', () => {
     const pkg = json('package.json');
     const lock = json('package-lock.json');
-    expect([pkg.name, pkg.repository, lock.name, lock.packages[''].name]).toEqual(
-      ['web-specs-companion', 'github:sideshowbarker/web-specs-companion', 'web-specs-companion', 'web-specs-companion']);
+    expect([pkg.name, pkg.repository.url, pkg.repository.directory, lock.name, lock.packages[''].name]).toEqual(
+      ['web-specs-companion', 'git+https://github.com/w3c/browser-specs.git', 'extension', 'web-specs-companion', 'web-specs-companion']);
   });
 
   it('drops the W3C Open Source Program files', () => {

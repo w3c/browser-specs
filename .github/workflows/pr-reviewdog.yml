@@ -1,0 +1,118 @@
+name: PR Reviewdog
+on:
+  workflow_run:
+    workflows:
+      - "Test and lint"
+    types:
+      - completed
+    branches-ignore:
+      - main
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: write
+  statuses: write
+
+jobs:
+  reviewdog:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      STATUS_PATH: repos/${{ github.repository }}/statuses/${{ github.event.workflow_run.head_sha }}
+      STATUS_CONTEXT: ${{ github.workflow }}
+      STATUS_TARGET: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+    steps:
+      - name: Mark status as pending
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "$STATUS_PATH" \
+            -f state=pending \
+            -f context="$STATUS_CONTEXT" \
+            -f description='Running' \
+            -f target_url="$STATUS_TARGET"
+
+      - name: Download PR number
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: pr-number
+          path: pr-number
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - name: Read PR number
+        id: identify-pr
+        run: |
+          echo "number=$(cat pr-number/pr_number.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Download lint artifact
+        if: steps.identify-pr.outputs.number
+        continue-on-error: true
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: lint-results
+          path: lint-results
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - name: Check for artifact
+        id: check
+        if: steps.identify-pr.outputs.number && hashFiles('lint-results/lint.diff') != ''
+        run: echo "HAS_ARTIFACT=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout main branch
+        if: steps.identify-pr.outputs.number
+        uses: actions/checkout@v7.0.1
+        with:
+          path: browser-specs
+          ref: main
+          persist-credentials: false
+
+      - name: Setup Reviewdog
+        if: steps.check.outputs.HAS_ARTIFACT == 'true'
+        uses: reviewdog/action-setup@v1.5.0
+        with:
+          reviewdog_version: v0.21.0
+
+      - name: Add PR review suggestions
+        if: steps.check.outputs.HAS_ARTIFACT == 'true' && hashFiles('lint-results/lint.diff') != ''
+        working-directory: browser-specs
+        env:
+          CI_PULL_REQUEST: ${{ steps.identify-pr.outputs.number }}
+          CI_COMMIT: ${{ github.event.workflow_run.head_sha }}
+          CI_REPO_OWNER: ${{ github.repository_owner }}
+          CI_REPO_NAME: ${{ github.event.repository.name }}
+          CI_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          env -u GITHUB_ACTIONS reviewdog \
+            -guess \
+            -name="browser-specs-linter" \
+            -f=diff \
+            -f.diff.strip=1 \
+            -filter-mode=diff_context \
+            -reporter=github-pr-review < ../lint-results/lint.diff
+
+      - name: Mark status as success
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "$STATUS_PATH" \
+            -f state=success \
+            -f context="$STATUS_CONTEXT" \
+            -f description='Successful' \
+            -f target_url="$STATUS_TARGET"
+
+      - name: Mark status as failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "$STATUS_PATH" \
+            -f state=failure \
+            -f context="$STATUS_CONTEXT" \
+            -f description='Failing' \
+            -f target_url="$STATUS_TARGET"

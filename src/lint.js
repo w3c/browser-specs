@@ -76,22 +76,22 @@ function lintStr(specsStr) {
   const linted = JSON.stringify(fixed, null, 2) + "\n";
   return (linted !== specsStr) ? linted : null;
 }
-
-
 // Lint by normalizing specs.json and comparing it to the original,
 // fixing it in place if |fix| is true.
 async function lint(fix = false) {
   const specs = await fs.readFile("./specs.json", "utf8");
   const linted = lintStr(specs);
+
   if (linted) {
     if (fix) {
       console.log("specs.json has lint issues, updating in place");
       await fs.writeFile("./specs.json", linted, "utf8");
+      return true;
     }
     else {
       console.log("specs.json has lint issues, run with --fix");
+      return false;
     }
-    return false;
   }
 
   console.log("specs.json passed lint");

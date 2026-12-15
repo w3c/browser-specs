@@ -1,11 +1,6 @@
 name: Test and lint
 
 on:
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - packages/*/package.json
   pull_request:
     branches:
       - main
@@ -20,6 +15,10 @@ jobs:
       contents: read
 
     steps:
+      # Starting with Ubuntu 23+, a security feature prevents running Puppeteer
+      # by default. It needs to be disabled. Using the "easiest" option, see:
+      # https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md
+      # https://github.com/puppeteer/puppeteer/pull/13196/files
       - name: Disable AppArmor
         run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
 
@@ -53,6 +52,19 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - name: Save PR number
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p pr-info
+          echo "${{ github.event.pull_request.number }}" > pr-info/pr_number.txt
+
+      - name: Upload PR number
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-number
+          path: pr-info/pr_number.txt
 
       - name: Setup node.js
         uses: actions/setup-node@v7

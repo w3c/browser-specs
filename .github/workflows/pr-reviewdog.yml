@@ -64,7 +64,7 @@ jobs:
 
       - name: Checkout main branch
         if: steps.identify-pr.outputs.number
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@v7.0.1
         with:
           path: browser-specs
           ref: main

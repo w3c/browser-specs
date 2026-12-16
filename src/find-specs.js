@@ -38,6 +38,7 @@ import { Command } from "commander";
 import puppeteer from "puppeteer";
 
 import computeShortname from "./compute-shortname.js";
+import parseSpecUrl from "./parse-spec-url.js";
 import loadJSON from "./load-json.js";
 import fetchJSON from "./fetch-json.js";
 import sendGraphQLQuery from "./graphql.js";
@@ -319,10 +320,10 @@ async function fetchStage3Proposals() {
     await browser.close();
   }
 
-  return allProposals.map(spec => Object.assign({
-    spec,
-    repo: spec.replace("https://github.com/", ""),
-  }));
+  return allProposals.flatMap(spec => {
+    const repo = parseSpecUrl(spec);
+    return repo ? [{ spec, repo: `${repo.owner}/${repo.name}` }] : [];
+  });
 }
 
 

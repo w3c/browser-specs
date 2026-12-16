@@ -70,10 +70,10 @@ function validateEditorDraftUrl(editorDraft) {
   }
 
   if (ipVersion === 6) {
-  isLocalAddress ||= hostname === "::1" ||
-    hostname.startsWith("fc") ||
-    hostname.startsWith("fd") ||
-    /^fe[89ab][0-9a-f]:/.test(hostname);
+    isLocalAddress ||= hostname === "::1" ||
+      hostname.startsWith("fc") ||
+      hostname.startsWith("fd") ||
+      /^fe[89ab][0-9a-f]:/.test(hostname);
   }
 
     if (url.protocol !== "https:" || isLocalAddress) {

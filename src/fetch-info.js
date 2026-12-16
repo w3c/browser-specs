@@ -40,6 +40,46 @@ import loadSpec from "./load-spec.js";
 import Octokit from "./octokit.js";
 import ThrottledQueue from "./throttled-queue.js";
 import fetchJSON from "./fetch-json.js";
+import { isIP } from "node:net";
+
+function validateEditorDraftUrl(editorDraft) {
+  let url;
+
+  try {
+    url = new URL(editorDraft);
+  }
+  catch {
+    throw new Error(`Invalid Editor's Draft URL: "${editorDraft}"`);
+  }
+
+  const hostname = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  const ipVersion = isIP(hostname);
+
+  let isLocalAddress = hostname === "localhost" ||
+    hostname.endsWith(".localhost");
+
+  if (ipVersion === 4) {
+    const [first, second] = hostname.split(".").map(Number);
+
+    isLocalAddress ||= first === 0 ||
+      first === 10 ||
+      first === 127 ||
+      (first === 169 && second === 254) ||
+      (first === 172 && second >= 16 && second <= 31) ||
+      (first === 192 && second === 168);
+  }
+
+  if (ipVersion === 6) {
+    isLocalAddress ||= hostname === "::1" ||
+      hostname.startsWith("fc") ||
+      hostname.startsWith("fd") ||
+      /^fe[89ab][0-9a-f]:/.test(hostname);
+  }
+
+    if (url.protocol !== "https:" || isLocalAddress) {
+    throw new Error(`Invalid Editor's Draft URL: "${editorDraft}"`);
+  }
+}
 
 async function useKnownInfoWhereAppropriate(specs, options) {
   const results = {};
@@ -128,9 +168,8 @@ async function fetchInfoFromW3CApi(specs, options) {
         console.warn(`[warning] force HTTPS for release of ` +
           `"${spec.shortname}", W3C API returned "${info[idx].shortlink}"`);
       }
-      if (info[idx]["editor-draft"]?.startsWith('http:')) {
-        console.warn(`[warning] force HTTPS for nightly of ` +
-          `"${spec.shortname}", W3C API returned "${info[idx]["editor-draft"]}"`);
+      if (info[idx]["editor-draft"]) {
+        validateEditorDraftUrl(info[idx]["editor-draft"]);
       }
       const release = info[idx].shortlink?.replace(/^http:/, 'https:') ?? null;
       const nightly = info[idx]["editor-draft"]?.replace(/^http:/, 'https:') ?? release;

@@ -33,7 +33,7 @@
     "commander": "^15.1.0",
     "puppeteer": "^26.1.0",
     "reffy": "^21.3.6",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.5",
     "undici": "^8.14.1"
   },
   "allowScripts": {

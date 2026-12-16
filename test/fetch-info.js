@@ -7,6 +7,7 @@ import assert from "node:assert";
 import process from "node:process";
 import fetchInfo from "../src/fetch-info.js";
 
+
 process.env.BROWSER_SPECS_MOCK_HTTP = true;
 
 import { MockAgent, setGlobalDispatcher, getGlobalDispatcher, install } from 'undici';
@@ -263,6 +264,44 @@ describe("fetch-info module", function () {
   });
 
   describe("fetch from W3C API", () => {
+
+    it("rejects an unsafe Editor's Draft URL", timeout, async () => {
+      const defaultDispatcher = getGlobalDispatcher();
+      const mockAgent = new MockAgent();
+      mockAgent.disableNetConnect();
+      setGlobalDispatcher(mockAgent);
+
+      try {
+        mockAgent.get("https://api.w3.org")
+          .intercept({
+            method: "GET",
+            path: "/specifications/unsafe-nightly-test/versions/latest"
+          })
+          .reply(200, {
+            _links: {
+              specification: {
+                href: "https://api.w3.org/specifications/unsafe-nightly-test"
+              }
+            },
+            "editor-draft": "https://127.0.0.1/",
+            shortlink: "https://www.w3.org/TR/unsafe-nightly-test/",
+            status: "Recommendation",
+            title: "Unsafe Nightly Test"
+          });
+
+        const spec = getW3CSpec("unsafe-nightly-test");
+
+        await assert.rejects(
+          fetchInfo([spec]),
+          /Invalid Editor's Draft URL/
+        );
+      }
+      finally {
+        setGlobalDispatcher(defaultDispatcher);
+        await mockAgent.close();
+      }
+    });
+
     it("works on a TR spec", timeout, async () => {
       const spec = getW3CSpec("hr-time-2", "hr-time");
       const info = await fetchInfo([spec]);

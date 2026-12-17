@@ -33237,7 +33237,7 @@
     ],
     "release": {
       "url": "https://www.w3.org/TR/webcrypto-2/",
-      "status": "First Public Working Draft",
+      "status": "Working Draft",
       "filename": "Overview.html"
     },
     "nightly": {
@@ -33248,9 +33248,9 @@
       "sourcePath": "spec/Overview.html",
       "filename": "index.html"
     },
-    "title": "Web Cryptography Level 2",
+    "title": "Web Cryptography API Level 2",
     "source": "w3c",
-    "shortTitle": "Web Cryptography 2",
+    "shortTitle": "Web Cryptography API 2",
     "categories": [
       "browser"
     ],

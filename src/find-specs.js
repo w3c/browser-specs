@@ -279,10 +279,7 @@ function toReleaseUrl(repo2Release, groups) {
 async function fetchStage3Proposals() {
   const extractEcmaStage3Proposals = _ =>
     [...document.querySelector("table").querySelectorAll("tr td:first-child a")]
-      .map(a => a.href.split('#')[0])
-      .map(url => url
-        .replace("https://github.com/tc39/", "https://tc39.es/")
-        .replace("https://github.com/tc39-transfer/", "https://tc39.es/") + '/');
+      .map(a => a.href.split('#')[0]);
 
   const proposalsPages = [
     {
@@ -299,9 +296,6 @@ async function fetchStage3Proposals() {
         .filter(table => table.parentElement.previousElementSibling.querySelector('h3')?.textContent?.match(/Phase (3|4|5)/))
         .map(table => [...table.querySelectorAll("tr td:first-child a")].map(a => a.href.split('#')[0]))
         .flat()
-        .map(url => url.replace(
-          /^https:\/\/github.com\/WebAssembly\/([^/]+)/i,
-          "https://webassembly.github.io/$1/"))
     }
   ];
 
@@ -319,9 +313,12 @@ async function fetchStage3Proposals() {
     await browser.close();
   }
 
-  return allProposals.map(spec => Object.assign({
-    spec,
-    repo: spec.replace("https://github.com/", ""),
+  return allProposals.map(repoUrl => Object.assign({
+    spec: repoUrl
+      .replace("https://github.com/tc39/", "https://tc39.es/")
+      .replace("https://github.com/tc39-transfer/", "https://tc39.es/")
+      .replace(/^https:\/\/github\.com\/WebAssembly\//i, "https://webassembly.github.io/") + "/",
+    repo: repoUrl.replace("https://github.com/", ""),
   }));
 }
 

@@ -385,16 +385,28 @@ describe("fetch-info module", function () {
       assert.equal(info[other.shortname].title, "High Resolution Time Level 2");
     });
 
-    /*
-    // Need to mock requests, see:
-    // https://github.com/w3c/browser-specs/issues/2565
-    it("sets the nightly URL to the release URL as a fallback", timeout, async () => {
-      const spec = getW3CSpec("pointerevents3");
-      const info = await fetchInfo([spec]);
-      assert.ok(info[spec.shortname]);
-      assert.equal(info[spec.shortname].source, "w3c");
-      assert.equal(info[spec.shortname].nightly.url, "https://www.w3.org/TR/pointerevents3/");
-    });*/
+    it("uses the release URL as the nightly URL when there is no Editor's Draft", timeout, async t => {
+      const spec = getW3CSpec("no-editor-draft");
+      const path = `/specifications/${spec.shortname}`;
+      const mockAgent = new MockAgent();
+      t.after(() => mockAgent.close());
+      mockAgent.disableNetConnect();
+      mockAgent.get("https://api.w3.org")
+        .intercept({ path: `${path}/versions/latest` })
+        .reply(200, {
+          _links: { specification: { href: `https://api.w3.org${path}` } },
+          shortlink: spec.url,
+          status: "Recommendation",
+          title: "Test Specification"
+        });
+
+      const info = await fetchInfo([spec], { dispatcher: mockAgent });
+      mockAgent.assertNoPendingInterceptors();
+      const entry = info[spec.shortname];
+      assert.equal(entry.source, "w3c");
+      assert.equal(entry.release.url, spec.url);
+      assert.equal(entry.nightly.url, entry.release.url);
+    });
   });
 
   describe("fetch from all sources", () => {

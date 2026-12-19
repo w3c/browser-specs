@@ -403,9 +403,9 @@ describe("fetch-info module", function () {
       const info = await fetchInfo([spec], { dispatcher: mockAgent });
       mockAgent.assertNoPendingInterceptors();
       const entry = info[spec.shortname];
-      assert.equal(entry.source, "w3c");
-      assert.equal(entry.release.url, spec.url);
-      assert.equal(entry.nightly.url, entry.release.url);
+      assert.strictEqual(entry.source, "w3c");
+      assert.strictEqual(entry.release.url, spec.url);
+      assert.strictEqual(entry.nightly.url, entry.release.url);
     });
   });
 

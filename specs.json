@@ -153,7 +153,6 @@
     "url": "https://drafts.csswg.org/css-size-adjust-1/",
     "shortTitle": "CSS Size Adjustment 1"
   },
-  "https://www.w3.org/TR/css-spatial-1/",
   "https://drafts.csswg.org/css-text-5/ delta",
   {
     "url": "https://drafts.csswg.org/css-variables-2/",
@@ -1513,6 +1512,7 @@
     "seriesComposition": "delta",
     "shortTitle": "CSS Sizing 4"
   },
+  "https://www.w3.org/TR/css-spatial-1/",
   "https://www.w3.org/TR/css-speech-1/",
   {
     "url": "https://www.w3.org/TR/css-style-attr/",

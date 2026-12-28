@@ -18,6 +18,32 @@ import fetchJSON from "./fetch-json.js";
 let w3cGroups = null;
 
 
+function hasRepo(group, fullName) {
+  const name = fullName.toLowerCase();
+  return group?.repos?.some(repo => repo.fullName?.toLowerCase() === name);
+}
+
+
+/**
+ * A /TR URL may appear under several groups, or under a group that no
+ * longer maintains the repository. Leave those URLs to the W3C API.
+ */
+async function fetchTRGroups(groups) {
+  const byUrl = new Map();
+  const repos = await fetchJSON(
+    "https://w3c.github.io/spec-dashboard/repo-map.json"
+  );
+  for (const [repo, specs] of Object.entries(repos ?? {})) {
+    for (const spec of specs) {
+      const group = groups[spec.group];
+      const match = !byUrl.has(spec.url) && hasRepo(group, repo);
+      byUrl.set(spec.url, match ? group : null);
+    }
+  }
+  return byUrl;
+}
+
+
 /**
  * Exports main function that takes a list of specs (with a url property)
  * as input, completes entries with an "organization" property that contains the
@@ -35,6 +61,7 @@ export default async function (specs, options) {
   // Maintain a cache of fetched resources in memory to avoid sending the
   // same fetch request again and again
   const cache = {};
+  let trGroups;
 
   for (const spec of specs) {
     if (options?.skipSpecs?.includes(spec.url) ||
@@ -145,22 +172,30 @@ export default async function (specs, options) {
     if (!spec.groups) {
       // Get group info from validate-repos if possible to avoid having to
       // send individual network requests for each spec
-      // Note: this will not yield anything for many /TR specs because we
-      // guess the name of the repo from the shortname.
       if (!w3cGroups) {
         const report = await fetchJSON(
           "https://w3c.github.io/validate-repos/report.json"
         );
         w3cGroups = report.groups;
       }
-      spec.groups = Object.values(w3cGroups)
-        .filter(group => group.repos?.find(repo =>
-          repo.fullName?.toLowerCase() === `${info.owner}/${info.name}`.toLowerCase()
-        ))
-        .map(group => Object.assign({
-          name: group.name,
-          url: group._links.homepage.href
-        }));
+      const groups = Object.values(w3cGroups)
+        .filter(group => hasRepo(group, `${info.owner}/${info.name}`));
+
+      // The shortname of a /TR spec often differs from the repository name.
+      if (!groups.length && info.type === "tr") {
+        trGroups ??= await fetchTRGroups(w3cGroups).catch(err => {
+          console.warn(`[warning] Could not use spec-dashboard: ${err.message}`);
+          return new Map();
+        });
+        const group = trGroups.get(spec.url);
+        if (group) {
+          groups.push(group);
+        }
+      }
+      spec.groups = groups.map(group => ({
+        name: group.name,
+        url: group._links.homepage.href
+      }));
     }
     if (spec.groups.length === 0) {
       let groups = [];

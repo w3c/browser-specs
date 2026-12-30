@@ -28,12 +28,12 @@
     "@jsdevtools/npm-publish": "^4.1.6",
     "@octokit/plugin-throttling": "^11.0.5",
     "@octokit/rest": "^22.0.1",
-    "ajv": "^8.20.0",
+    "ajv": "^8.21.0",
     "ajv-formats": "^3.0.1",
     "commander": "^15.1.0",
     "puppeteer": "^26.3.0",
     "reffy": "^22.0.0",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "undici": "^8.14.1"
   },
   "allowScripts": {
